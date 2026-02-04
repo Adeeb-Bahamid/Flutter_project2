@@ -1,8 +1,8 @@
 import 'dart:io';
+import 'package:example_exel1/excel_file.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
-import 'FilesText.dart';
 
 void main() {
   runApp(const MyApp());
@@ -16,82 +16,82 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  final TextEditingController _note = TextEditingController();
-  TextEditingController filename = TextEditingController();
   FilePickerResult? result;
-  String? file;
+  File? file;
+  Excelfile? excelFile;
+  List<String> table = [];
 
-  FilesText filesText = FilesText();
+  void getTable() {
+    for (var item in excelFile!.sheet) {
+      table = item;
+    }
+  }
+
+  void selectFile() async {
+    result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['xlsx', 'xls'],
+      initialDirectory: 'storage/emulated/0/Documents/',
+    );
+    if (result != null) {
+      if (!kIsWeb) {
+        file = File(result!.files.single.path!);
+        excelFile!.readExcelFile(file!.path);
+        getTable();
+      }
+    }
+  }
+
+  Widget displayData() {
+    if (result == null) {
+      return Column(
+        children: [
+          Text(
+            'Please Choose An Excel File!',
+            style: TextStyle(fontSize: 18, color: Colors.grey[600]),
+          ),
+          const SizedBox(height: 16),
+          Icon(
+            Icons.insert_drive_file,
+            color: Colors.grey[600],
+            size: 40,
+          ),
+        ],
+      );
+    } else {
+      return Column(
+        children: [
+          // ListView.builder(itemBuilder: itemBuilder)
+        ],
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      debugShowCheckedModeBanner: false,
       home: Scaffold(
         appBar: AppBar(
-          title: const Text('data'),
+          title: const Text(
+            'Example Read File Excel',
+            style: TextStyle(
+              fontSize: 24,
+              color: Colors.white,
+            ),
+          ),
+          centerTitle: true,
+          backgroundColor: Colors.blue,
         ),
-        body: Padding(
-          padding: const EdgeInsets.all(10),
+        body: Center(
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              TextField(
-                controller: _note,
-                decoration: const InputDecoration(
-                  labelText: 'Enter nots',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 20),
-              TextField(
-                controller: filename,
-                decoration: const InputDecoration(
-                  labelText: 'File Name',
-                ),
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  ElevatedButton(
-                    onPressed: () {
-                      filesText.newFile(filename.text, _note.text);
-                      setState(() {});
-                    },
-                    child: const Text('Create New File'),
-                  ),
-                  ElevatedButton(
-                    onPressed: () async {
-                      try {
-                        result = await FilePicker.platform.pickFiles(
-                          type: FileType.custom,
-                          allowedExtensions: ['txt'],
-                        );
-                        if (!kIsWeb) {
-                          String path = result!.files.single.path!;
-                          File file = File(path!);
-                          String newPath =
-                              '/storage/emulated/0/Documents/${result!.files.single.name}';
-                          File permanentFile = await file.copy(newPath);
-                        }
-                      } catch (_) {}
-                    },
-                    child: const Text('Open File on Save'),
-                  ),
-                ],
-              ),
+              displayData(),
+              const SizedBox(height: 16),
               ElevatedButton(
-                onPressed: () async {
-                  try {
-                    if (result != null) {
-                      if (!kIsWeb) {
-                        file = result!.files.single.path!;
-                        filesText.openFile(file!);
-                      }
-                    }
-                  } catch (_) {}
-                },
+                onPressed: selectFile,
                 child: const Text('Open'),
-              )
+              ),
             ],
           ),
         ),
