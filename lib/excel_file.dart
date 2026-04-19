@@ -5,7 +5,8 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:file_picker/file_picker.dart';
 
 class Excelfile {
-  List<List<dynamic>> table = [];
+  List<Map<String, dynamic>> table = [];
+  List<String> header = ['ID' , 'Product', 'Category', 'Price'];
   FilePickerResult? result;
   File? file;
   late Excel _excelFile;
@@ -37,12 +38,16 @@ class Excelfile {
     }
   }
 
-  List<List<dynamic>> get data {
-    List<List<dynamic>> tableData = [];
-    for (var row in sheet.rows) {
-      List<dynamic> rowData = [];
-      for (var cell in row) {
-        rowData.add(cell?.value);
+  List<Map<String, dynamic>> get data {
+    //Headers
+    header = sheet.rows.first.map((e) => e?.value.toString() ?? '').toList();
+    //Table To List Of Map
+    List<Map<String, dynamic>> tableData = [];
+    for (var i = 1; i < sheet.rows.length; i++) {
+      var row = sheet.rows[i];
+      Map<String, dynamic> rowData = {};
+      for (var j = 0; j < header.length; j++) {
+        rowData[header[j]] = row[j]?.value;
       }
       tableData.add(rowData);
     }
